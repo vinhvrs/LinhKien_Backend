@@ -1,11 +1,18 @@
-import express from "express";
-import cors from "cors";
-import morgan from "morgan";
-import cookieParser from "cookie-parser";
-import dotenv from "dotenv";
+const express = require("express");
+const cors = require("cors");
+const morgan = require("morgan");
+const cookieParser = require("cookie-parser");
+const dotenv = require("dotenv");
+const { errorHandler } = require("./middleware/error.middleware.js");
 
-import authRoutes from "./routes/auth.routes.js";
-import { errorHandler } from "./middlewares/error.middleware.js";
+const authRoutes = require("./routes/auth.routes.js");
+const bannerRoutes = require("./routes/banner.routes.js");
+const serviceRoutes = require("./routes/service.routes.js");
+const productRoutes = require("./routes/product.routes.js");
+const categoryRoutes = require("./routes/category.routes.js");
+const categoryServiceRoutes = require("./routes/categoryService.routes.js");
+const requestRoutes = require("./routes/request.routes.js");
+
 
 dotenv.config();
 
@@ -19,8 +26,14 @@ app.use(morgan("dev"));
 
 // Routes
 app.use("/api/auth", authRoutes);
+app.use("/api/banners", bannerRoutes);
+app.use("/api/categories", categoryRoutes);
+app.use("/api/services", serviceRoutes);
+app.use("/api/products", productRoutes);
+app.use("/api/category-services", categoryServiceRoutes);
+app.use("/api", requestRoutes);
 
 // Error handler
 app.use(errorHandler);
 
-export default app;
+module.exports = app;

@@ -1,6 +1,8 @@
-import mongoose from "mongoose";
+const dotenv = require("dotenv");
+const mongoose = require("mongoose");
+dotenv.config();
 
-export async function connectDB() {
+async function connectDB() {
   try {
     await mongoose.connect(process.env.MONGODB_URI);
     console.log("✅ MongoDB connected");
@@ -9,3 +11,5 @@ export async function connectDB() {
     process.exit(1);
   }
 }
+
+module.exports = { connectDB };
