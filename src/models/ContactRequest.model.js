@@ -2,11 +2,13 @@ const express = require('express');
 const mongoose = require('mongoose');
 
 const contactRequestSchema = new mongoose.Schema({
-    customer_name: { type: String, required: true },
+    name: { type: String, required: true },
     phone: { type: String, required: true, unique: true },
     email: { type: String, required: true, unique: true },
     message: { type: String, required: true },
-    status: { type: String, enum: ['new', 'in_progress', 'completed'], required: true },
+    subject: { type: String, required: false },
+    note: { type: String, required: false },
+    status: { type: String, enum: ['new', 'in_progress', 'completed'], default: 'new', required: false },
     hidden: { type: Boolean, default: false, required: false }
 }, {
     collection: 'contact_requests',
@@ -14,7 +16,7 @@ const contactRequestSchema = new mongoose.Schema({
 });
 
 contactRequestSchema.index({
-    customer_name: 'text',
+    name: 'text',
     phone: 'text',
     email: 'text',
     status: 'text',

@@ -7,6 +7,7 @@ const serviceSchema = new mongoose.Schema({
     price: {type: Number, required: true},
     type:{type: String, enum: ['at_home', 'at_store'], required: true},
     estimated_time: {type: String, required: true},
+    image: {type: Array, default: [], required: false},
     status: {type: String, enum: ['active', 'inactive', 'hidden'], required: true},
 },{
     collection: 'services',

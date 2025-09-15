@@ -5,6 +5,9 @@ const streamifier = require('streamifier');
 const { get } = require("mongoose");
 
 async function uploadToCloudinary(buffer, folder, fileType) {
+    if (!buffer) throw new Error("No file buffer provided");
+    if (!Cloud) throw new Error("Cloudinary not configured");
+    
     return new Promise((resolve, reject) => {
         const stream = Cloud.uploader.upload_stream(
             { 
@@ -25,6 +28,9 @@ async function uploadToCloudinary(buffer, folder, fileType) {
 }
 
 async function uploadMultipleToCloudinary(files) {
+    if (!files || !Array.isArray(files) || files.length === 0) {
+        throw new Error("No files provided for upload");
+    }
     const uploadPromises = files.map(file => uploadToCloudinary(file.buffer, "products", "image"));
     return Promise.all(uploadPromises);
 }

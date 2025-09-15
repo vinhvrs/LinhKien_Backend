@@ -14,8 +14,8 @@ async function getAllBanners(req, res){
             id: banner._id,
             title: banner.title,
             description: banner.description,
-            cta_link: banner.cta_link,
-            image: banner.image
+            link: banner.cta_link,
+            url: banner.image
         }));
         return res.status(200).json({ 
             "status": "success",
@@ -43,12 +43,22 @@ async function createBanner(req, res){
         if ((!files || files.length === 0) && !image) {
             return res.status(400).json({ message: "No files uploaded" });
         }
+        let payload = null;
+        let results = [];
         for (const file of files) {
+            if (file.size > 5 * 1024 * 1024) { 
+                // continue;
+                return res.status(400).json({ message: "File size exceeds 5MB" });
+            }
             const resultUrl = await FileService.uploadToCloudinary(file.buffer, cta_link);
-            const payload = { title, description, cta_text, cta_link, image: resultUrl };
-            await Banner.create(payload);
+            payload = { title, description, cta_text, cta_link, image: resultUrl };
+            results.push(await Banner.create(payload));
         }
-        return res.status(201).json({message:"Banner created successfully"});
+        return res.status(201).json({
+            status: "success",
+            message:"Banner created successfully", 
+            payload: results
+        });
     } catch (error) {
         return res.status(500).json({ message: error.message });
     }
@@ -65,19 +75,23 @@ async function updateBanner(req, res){
         if ((!files || files.length === 0) && !image) {
             return res.status(400).json({ message: "No files uploaded" });
         }
-        let updatedBanner = null;
+        let updatedBanner = [];
         for (const file of files) {
             const resultUrl = await FileService.uploadToCloudinary(file.buffer, cta_link);
-            updatedBanner = await Banner.findByIdAndUpdate(
+            updatedBanner.push(await Banner.findByIdAndUpdate(
                 id, { 
                     title, 
                     description, 
                     cta_text, 
                     cta_link: resultUrl, 
                     image: imageUrls[0] 
-                }, { new: true });
+                }, { new: true }));
         }
-        return res.status(200).json({message:"Banner updated successfully", updatedBanner});
+        return res.status(200).json({
+            status: "success",
+            message:"Banner updated successfully", 
+            updatedBanner
+        });
     } catch (error) {
         return res.status(500).json({ message: error.message });
     }
@@ -87,7 +101,10 @@ async function deleteBanner(req, res){
     try {
         const { id } = req.params;
         await Banner.findByIdAndDelete(id);
-        return res.status(200).json({ message: "Banner deleted successfully" });
+        return res.status(200).json({ 
+            status: "success",
+            message: "Banner deleted successfully"
+        });
     } catch (error) {
         return res.status(500).json({ message: error.message });
     }

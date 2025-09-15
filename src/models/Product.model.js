@@ -10,7 +10,7 @@ const productSchema = new mongoose.Schema({
     category_id: {type: mongoose.Schema.Types.ObjectId, ref: 'Category', required: true},
     brand: {type: String, required: false},
     image: {type: Array, required: false},
-    status: {type: String, enum: ['available', 'out_of_stock', 'hidden'], default: 'available'},
+    status: {type: String, enum: ['available', 'out_of_stock', 'hidden'], default: 'available', required: false},
 },
     {
         collection: 'products',
